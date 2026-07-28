@@ -1,0 +1,70 @@
+# === Elder Rowan ===
+# A PLAYER-type quest giver on a daily schedule: morning wander, midday audience
+# (seated and available), evening chat, and night sleep.
+# === Elder Rowan ===
+
+type: PLAYER
+name: "<gold>Elder Rowan"
+skin:
+  player: "jeb_"
+look-at-players: true
+interact:
+  dialogue: idle
+
+placements:
+  - dimension: hub
+    x: 12.5
+    y: -60.0
+    z: 2.5
+    yaw: 90
+    pitch: 0
+    schedule:
+      default-segment: audience
+      busy-message: "<gray><italic>Elder Rowan is busy. Seek him at midday."
+      segments:
+        # Walking, not available.
+        - id: morning-walk
+          from: "06:00"
+          to: "11:00"
+          available: false
+          speed: 1.5
+          waypoints:
+            - { x: 12.5, y: -60.0, z: 2.5 }
+            - { x: 18.5, y: -60.0, z: 2.5 }
+            - { x: 18.5, y: -60.0, z: 8.5 }
+            - { x: 12.5, y: -60.0, z: 8.5 }
+        # Seated and open to interaction.
+        - id: audience
+          from: "11:00"
+          to: "15:00"
+          available: true
+          pose: SIT
+          anchor: { x: 12.5, y: -60.0, z: 2.5 }
+          anchor-yaw: 90
+        # Standing, not available.
+        - id: evening-chat
+          from: "15:00"
+          to: "21:00"
+          available: false
+          pose: STAND
+          anchor: { x: 13.5, y: -60.0, z: 6.5 }
+          anchor-yaw: 180
+        # Sleeping, wraps past midnight.
+        - id: rest
+          from: "21:00"
+          to: "06:00"
+          available: false
+          pose: SLEEP
+          anchor: { x: 12.5, y: -60.0, z: 2.5 }
+          anchor-yaw: 90
+
+dialogues:
+  idle:
+    title: "<gold>Elder Rowan"
+    entry: root
+    nodes:
+      root:
+        lines:
+          - "<white>You have no trial to claim right now. Speak to the Sage to choose your path."
+        choices:
+          - { label: "<gray>Understood", action: "close" }
