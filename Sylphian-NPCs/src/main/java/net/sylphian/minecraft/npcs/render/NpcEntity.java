@@ -266,9 +266,21 @@ public final class NpcEntity {
         return NpcChunkKey.from(dimension, x, z);
     }
 
+    /** Notifies the chunk listener if the live position has crossed into a new chunk. */
+    private void updateChunk() {
+        NpcChunkKey newChunk = currentChunkKey();
+        if (chunkChangeListener != null && currentChunk != null && !currentChunk.equals(newChunk)) {
+            chunkChangeListener.accept(this, newChunk);
+            currentChunk = newChunk;
+        } else if (currentChunk == null) {
+            currentChunk = newChunk;
+        }
+    }
+
     /**
      * Sets the NPC's position, pose, and behaviour state without sending packets, for
-     * pre-positioning to its active schedule segment before any viewer is spawned. Main thread.
+     * pre-positioning to its active schedule segment before any viewer is spawned. Re-indexes
+     * the NPC if the new position falls in another chunk. Main thread.
      */
     public void initState(double nx, double ny, double nz, float nYaw,
                           EntityPose pose, boolean available, boolean moving) {
@@ -279,6 +291,7 @@ public final class NpcEntity {
         this.currentPose = pose;
         this.available = available;
         this.moving = moving;
+        updateChunk();
     }
 
     /** Sets the resolved skin; takes effect on the next spawn for a viewer. */
@@ -406,13 +419,7 @@ public final class NpcEntity {
         this.z = nz;
         this.yaw = nYaw;
 
-        NpcChunkKey newChunk = currentChunkKey();
-        if (chunkChangeListener != null && currentChunk != null && !currentChunk.equals(newChunk)) {
-            chunkChangeListener.accept(this, newChunk);
-            currentChunk = newChunk;
-        } else if (currentChunk == null) {
-            currentChunk = newChunk;
-        }
+        updateChunk();
 
         for (UUID viewerId : viewers) {
             Player viewer = Bukkit.getPlayer(viewerId);

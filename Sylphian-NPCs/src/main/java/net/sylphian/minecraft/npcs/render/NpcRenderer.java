@@ -12,10 +12,9 @@ import org.bukkit.entity.Player;
 import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
-import java.util.HashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
-import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
@@ -38,8 +37,9 @@ public final class NpcRenderer {
 
     private volatile NpcConfig config;
     private volatile List<NpcEntity> entities = List.of();
-    private volatile Map<String, World> dimensionToWorld = Map.of();
-    private volatile Map<UUID, String> worldUidToDimension = Map.of();
+    private volatile List<String> placementDimensions = List.of();
+
+    private final ConcurrentHashMap<UUID, String> worldUidToDimension = new ConcurrentHashMap<>();
 
     public NpcRenderer(SkinService skinService, NpcConfig config, Logger logger) {
         this.skinService = skinService;
@@ -53,9 +53,9 @@ public final class NpcRenderer {
         byEntityId.clear();
         chunkIndex.clear();
         viewerIndex.clear();
+        worldUidToDimension.clear();
 
-        Map<String, World> resolved = new HashMap<>();
-        Map<UUID, String> reverse = new HashMap<>();
+        Set<String> dimensions = new LinkedHashSet<>();
 
         for (NpcPlacement placement : config.placements()) {
             NpcDefinition definition = config.npcs().get(placement.npcId());
@@ -78,14 +78,7 @@ public final class NpcRenderer {
             built.add(entity);
             byEntityId.put(entityId, entity);
             chunkIndex.add(entity);
-
-            if (!resolved.containsKey(placement.dimension())) {
-                World world = NpcEntity.resolveWorld(placement.dimension());
-                if (world != null) {
-                    resolved.put(placement.dimension(), world);
-                    reverse.put(world.getUID(), placement.dimension());
-                }
-            }
+            dimensions.add(placement.dimension());
 
             if (definition.skin() != null) {
                 skinService.resolve(definition.skin(), texture -> {
@@ -95,8 +88,7 @@ public final class NpcRenderer {
             }
         }
         entities = List.copyOf(built);
-        dimensionToWorld = Map.copyOf(resolved);
-        worldUidToDimension = Map.copyOf(reverse);
+        placementDimensions = List.copyOf(dimensions);
     }
 
     /** Despawns everything, swaps in a new config, and rebuilds. Callers respawn for online players. */
@@ -232,8 +224,8 @@ public final class NpcRenderer {
         byEntityId.clear();
         chunkIndex.clear();
         viewerIndex.clear();
-        dimensionToWorld = Map.of();
-        worldUidToDimension = Map.of();
+        worldUidToDimension.clear();
+        placementDimensions = List.of();
     }
 
     /** Callback invoked by an NPC when it crosses a chunk boundary. */
@@ -242,7 +234,7 @@ public final class NpcRenderer {
     }
 
     private void forEachNearbyNpc(Player player, Consumer<NpcEntity> action) {
-        String dimension = worldUidToDimension.get(player.getWorld().getUID());
+        String dimension = dimensionOf(player.getWorld());
         if (dimension == null) return;
 
         org.bukkit.Location loc = player.getLocation();
@@ -251,6 +243,21 @@ public final class NpcRenderer {
         int chunkRadius = (int) Math.ceil(config.viewRange() / 16.0);
 
         chunkIndex.forEachInRange(dimension, centerChunkX, centerChunkZ, chunkRadius, action);
+    }
+
+    /** @return the placement dimension the world hosts, or null if no placement targets it */
+    private @Nullable String dimensionOf(World world) {
+        String cached = worldUidToDimension.get(world.getUID());
+        if (cached != null) return cached;
+
+        for (String dimension : placementDimensions) {
+            World resolved = NpcEntity.resolveWorld(dimension);
+            if (resolved != null && resolved.getUID().equals(world.getUID())) {
+                worldUidToDimension.put(world.getUID(), dimension);
+                return dimension;
+            }
+        }
+        return null;
     }
 
     private static @Nullable EntityType resolveType(NpcDefinition definition) {

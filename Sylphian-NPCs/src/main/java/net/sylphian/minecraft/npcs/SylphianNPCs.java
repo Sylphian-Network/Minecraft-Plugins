@@ -41,6 +41,10 @@ import java.util.List;
  */
 public final class SylphianNPCs extends JavaPlugin {
 
+    /** The showcase NPC files written on first run. Every {@code npcs/} resource must be listed. */
+    static final List<String> DEFAULT_NPC_FILES = List.of(
+            "_shared.yml", "sage.yml", "elder.yml", "knight.yml", "warden-golem.yml", "statue.yml");
+
     private DialogueService dialogueService;
     private NpcRenderer renderer;
     private NpcPositionController positionController;
@@ -93,7 +97,7 @@ public final class SylphianNPCs extends JavaPlugin {
         npcPacketListener.setDebug(debug);
         packetListener = PacketEvents.getAPI().getEventManager().registerListener(npcPacketListener);
 
-        viewListener = new NpcViewListener(renderer, npcPacketListener, dialogueService, service);
+        viewListener = new NpcViewListener(this, renderer, npcPacketListener, dialogueService, service);
         getServer().getPluginManager().registerEvents(viewListener, this);
 
         new SylphianNpcsCommand(this).register();
@@ -214,12 +218,9 @@ public final class SylphianNPCs extends JavaPlugin {
 
     private void saveDefaultContent() {
         if (!new File(getDataFolder(), "npcs").exists()) {
-            saveResource("npcs/_shared.yml", false);
-            saveResource("npcs/sage.yml", false);
-            saveResource("npcs/elder.yml", false);
-            saveResource("npcs/knight.yml", false);
-            saveResource("npcs/warden-golem.yml", false);
-            saveResource("npcs/statue.yml", false);
+            for (String file : DEFAULT_NPC_FILES) {
+                saveResource("npcs/" + file, false);
+            }
         }
     }
 
