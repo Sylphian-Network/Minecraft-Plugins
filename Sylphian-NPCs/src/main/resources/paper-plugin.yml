@@ -20,6 +20,9 @@ dependencies:
     Sylphian-Items:
       load: BEFORE
       required: false
+    Sylphian-Dimensions:
+      load: BEFORE
+      required: false
     PlaceholderAPI:
       load: BEFORE
       required: false
