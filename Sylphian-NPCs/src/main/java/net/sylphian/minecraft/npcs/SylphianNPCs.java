@@ -217,6 +217,7 @@ public final class SylphianNPCs extends JavaPlugin {
             saveResource("npcs/_shared.yml", false);
             saveResource("npcs/sage.yml", false);
             saveResource("npcs/elder.yml", false);
+            saveResource("npcs/knight.yml", false);
             saveResource("npcs/warden-golem.yml", false);
             saveResource("npcs/statue.yml", false);
         }
