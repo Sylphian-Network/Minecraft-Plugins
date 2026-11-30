@@ -20,6 +20,9 @@ dependencies:
     Sylphian-Skills:
       load: BEFORE
       required: false
+    Sylphian-Quests:
+      load: BEFORE
+      required: false
     CommandAPI:
       load: BEFORE
       required: true

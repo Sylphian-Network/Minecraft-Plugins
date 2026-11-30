@@ -4,6 +4,7 @@ import net.kyori.adventure.text.minimessage.MiniMessage;
 import net.sylphian.minecraft.gathering.command.SylphianGatheringCommand;
 import net.sylphian.minecraft.gathering.config.GatheringConfig;
 import net.sylphian.minecraft.gathering.harvest.HarvestService;
+import net.sylphian.minecraft.gathering.bridge.QuestsBridge;
 import net.sylphian.minecraft.gathering.listener.DeathLossListener;
 import net.sylphian.minecraft.gathering.listener.GatheringListener;
 import net.sylphian.minecraft.gathering.registry.GatheringNodeRegistry;
@@ -12,6 +13,7 @@ import net.sylphian.minecraft.gathering.world.NodeManager;
 import net.sylphian.minecraft.gathering.world.RespawnScheduler;
 import org.bukkit.Bukkit;
 import org.bukkit.command.CommandSender;
+import org.bukkit.event.HandlerList;
 import org.bukkit.plugin.java.JavaPlugin;
 
 public final class SylphianGathering extends JavaPlugin {
@@ -20,6 +22,7 @@ public final class SylphianGathering extends JavaPlugin {
     private NodeManager nodeManager;
     private RespawnScheduler respawnScheduler;
     private HarvestService harvestService;
+    private QuestsBridge questsBridge;
 
     private boolean resolveScheduled;
 
@@ -42,6 +45,12 @@ public final class SylphianGathering extends JavaPlugin {
         GatheringNodeRegistry.setChangeListener(this::requestResolve);
         requestResolve();
 
+        if (getServer().getPluginManager().getPlugin("Sylphian-Quests") != null) {
+            questsBridge = new QuestsBridge();
+            questsBridge.registerObjectiveTypes();
+            getServer().getPluginManager().registerEvents(questsBridge, this);
+        }
+
         new SylphianGatheringCommand(this, nodeManager).register();
 
         getLogger().info("Sylphian Gathering enabled!");
@@ -49,6 +58,11 @@ public final class SylphianGathering extends JavaPlugin {
 
     @Override
     public void onDisable() {
+        if (questsBridge != null) {
+            questsBridge.unregisterObjectiveTypes();
+            HandlerList.unregisterAll(questsBridge);
+            questsBridge = null;
+        }
         GatheringNodeRegistry.setChangeListener(null);
         GatheringNodeService.shutdown();
         if (respawnScheduler != null) respawnScheduler.clear();
