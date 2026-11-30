@@ -6,7 +6,14 @@ dependencies {
     compileOnly(libs.jdbi.core)
     compileOnly(libs.jdbi.sqlobject)
     compileOnly(project(":Sylphian-Items"))
+    compileOnly(project(":Sylphian-Quests"))
     compileOnly(libs.command.api)
+
+    testImplementation(project(":Sylphian-Quests"))
+    testImplementation(libs.paper.api)
+    testImplementation(libs.junit.jupiter)
+    testRuntimeOnly(libs.junit.launcher)
+    testImplementation(libs.assertj.core)
 }
 
 tasks {

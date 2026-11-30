@@ -20,6 +20,9 @@ dependencies:
     Sylphian-Database:
       load: BEFORE
       required: true
+    Sylphian-Quests:
+      load: BEFORE
+      required: false
     CommandAPI:
       load: BEFORE
       required: true
