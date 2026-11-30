@@ -1,0 +1,187 @@
+# ============================================================
+#  The Trials of Mastery (chain)  ->  plugins/Sylphian-Quests/chains/trials.yml
+# ============================================================
+#
+#  Questline id 'trials'. Opens only after 'gathering-intro' completes
+#  (questline-level requires). 'steps' is the branching form: 'first-
+#  trial' branches to sword-trial or bow-trial on the trial-path flag
+#  the Sage sets ('custom: set-flag trial-path=...'); both converge on
+#  'grandmaster'.
+#
+#  Because the branch is exclusive, a player completes only one of
+#  sword/bow-trial, so 'trials' never counts as fully complete. That is
+#  why 'legend-trial' below gates on the convergence quest via a
+#  quest-level 'requires: [grandmaster]' rather than a questline-level
+#  'requires: [trials]'. A quest with no place in 'steps' (like
+#  legend-trial) still loads; it is reachable through 'requires' alone.
+#
+#  Exercises every quest field: requires, repeatable + cooldown-seconds,
+#  all four objective types (collect/kill/reach/skill) with an explicit
+#  'id' to disambiguate, and all four reward forms (item/currency/
+#  skill-xp/table). Item reward ids must be registered Sylphian-Items
+#  ids (a made-up id just warns and is skipped).
+#
+#  Flags appear here as a branch condition, a gated objective, gated
+#  rewards, and a numeric tally. chains/wardens-ledger.yml is the full
+#  worked example.
+# ============================================================
+
+name: "<gold>The Trials of Mastery"
+requires: [gathering-intro]           # opens only after the linear line completes
+
+# Every flag read or written must be declared. 'trial-path' is set by the Sage's
+# dialogue, so it is written-by: npc and the validator never asks which quest writes it.
+# 'gauntlet-clears' is a tally the repeatable gauntlet adds to on each turn-in.
+flags:
+  trial-path:
+    type: choice
+    values: [sword, bow]
+    written-by: npc
+    description: "Which trial the player chose after the Sage's offer."
+
+  gauntlet-clears:
+    type: number
+    written-by: quest
+    description: "How many times the gauntlet has been cleared; gates the legend's path."
+
+steps:                                # branching form
+  first-trial:
+    next:
+      - { to: sword-trial, if: "flag:trial-path=sword" }
+      - { to: bow-trial, if: "flag:trial-path=bow" }
+  sword-trial:
+    next: [grandmaster]               # unconditional edge (plain string)
+  bow-trial:
+    next: [grandmaster]
+  grandmaster:
+    next: []                          # terminal step
+
+quests:
+  first-trial:
+    name: "<gold>Trial of Nerve"
+    description: "<gray>Face the dead and reach the proving grounds."
+    giver-npc: elder
+    objectives:
+      - { type: kill, entity: ZOMBIE, amount: 5 }
+      - { type: reach, dimension: rift1 }
+    rewards:
+      - { table: adventurer-purse }
+      - { type: currency, amount: 100 }
+    dialogue:
+      offer:
+        - "<gold>Elder:<white> Prove your nerve: slay <yellow>5 zombies<white> and reach the grounds."
+      progress:
+        - "<gold>Elder:<white> Nerve is earned, not given."
+      turnin:
+        - "<gold>Elder:<white> Steady hands. Your chosen path opens now."
+
+  sword-trial:
+    name: "<red>Trial of the Sword"
+    description: "<gray>The melee path: ore and spiders."
+    giver-npc: elder
+    objectives:
+      - { type: collect, item: "sylphian-mining:iron_ore_chunk", amount: 6 }
+      - { type: kill, entity: SPIDER, amount: 8 }
+    rewards:
+      # iron_ore_chunk is a real registered Sylphian-Mining item; swap for a
+      # nicer reward item id if you have one (an unregistered id just warns).
+      - { type: item, id: "sylphian-mining:iron_ore_chunk", amount: 3 }
+      - { type: skill-xp, skill: mining, amount: 150 }
+    dialogue:
+      offer:
+        - "<red>Elder:<white> The Sword demands iron and blood. <yellow>6 chunks<white>, <yellow>8 spiders<white>."
+      progress:
+        - "<red>Elder:<white> Steel is forged under pressure."
+      turnin:
+        - "<red>Elder:<white> A true blade. On to the grandmaster's test."
+
+  bow-trial:
+    name: "<green>Trial of the Bow"
+    description: "<gray>The ranged path: patience and skill."
+    giver-npc: elder
+    objectives:
+      # 'skill' needs Sylphian-Skills; it never completes without it.
+      - { type: skill, skill: fishing, level: 2 }
+      - { type: reach, dimension: rift1 }
+    rewards:
+      - { type: currency, amount: 180 }
+      - { type: skill-xp, skill: fishing, amount: 150 }
+    dialogue:
+      offer:
+        - "<green>Elder:<white> The Bow rewards patience. Reach <yellow>Fishing level 2<white> and return."
+      progress:
+        - "<green>Elder:<white> A steady aim comes with time."
+      turnin:
+        - "<green>Elder:<white> Precise. On to the grandmaster's test."
+
+  grandmaster:
+    name: "<light_purple>Grandmaster's Gauntlet"
+    description: "<gray>Two waves of skeletons. Repeatable."
+    giver-npc: elder
+    requires: [first-trial]          # quest-level escape hatch (AND-ed with questline order)
+    repeatable: true
+    cooldown-seconds: 3600           # 3600 = 1 hour between completions
+    objectives:
+      # Same target twice: explicit ids keep their progress separate.
+      - { type: kill, entity: SKELETON, amount: 5, id: "wave-1" }
+      - { type: kill, entity: SKELETON, amount: 10, id: "wave-2" }
+      - { type: collect, item: "sylphian-mining:iron_ore_chunk", amount: 4 }
+      # Gated objective: only the sword path is asked for the extra wave.
+      - { type: kill, entity: SPIDER, amount: 4, id: "sword-wave", if: "flag:trial-path=sword" }
+    # A tally, not a value: 'set' here would overwrite it on every repeat.
+    add-flags-on-complete:
+      gauntlet-clears: 1
+    rewards:
+      - { table: champions-hoard }
+      - { type: item, id: "sylphian-mining:iron_ore_chunk", amount: 5 }
+      # Per-branch payouts. 'if-label' is plain text, shown in place of the condition.
+      - { type: skill-xp, skill: mining, amount: 250, if: "flag:trial-path=sword", if-label: "Sword path only" }
+      - { type: skill-xp, skill: fishing, amount: 250, if: "flag:trial-path=bow", if-label: "Bow path only" }
+    dialogue:
+      offer:
+        - "<light_purple>Elder:<white> Survive both waves and pay the tribute of iron."
+      progress:
+        - "<light_purple>Elder:<white> The gauntlet is not yet done."
+      turnin:
+        - "<light_purple>Elder:<white> Grandmaster. Come again when the hour has passed."
+
+  # Reachable only via a quest-level 'requires' (no place in 'steps'). Mixes a plain
+  # quest id with a numeric flag comparison: the gauntlet must be cleared twice.
+  legend-trial:
+    name: "<aqua>The Legend's Path"
+    description: "<gray>Only for those who cleared the gauntlet twice."
+    giver-npc: elder
+    requires: [grandmaster, "flag:gauntlet-clears>=2"]
+    objectives:
+      - { type: kill, entity: WITHER_SKELETON, amount: 3 }
+    rewards:
+      - { type: item, id: "sylphian-mining:iron_ore_chunk", amount: 1 }
+    dialogue:
+      offer:
+        - "<aqua>Elder:<white> Legends face the wither's kin. Slay <yellow>3<white>."
+      progress:
+        - "<aqua>Elder:<white> The dark does not yield easily."
+      turnin:
+        - "<aqua>Elder:<white> A legend walks among us."
+
+  # Demonstrates the content-module objective types (event-tracked, no turn-in item).
+  #   'fish' - contributed by Sylphian-Fishing; token is the loot-table entry id.
+  #   'cook' - contributed by Sylphian-Cooking; token is the recipe id.
+  # Both are Unavailable (never complete) if their plugin is not installed.
+  provisioners-trial:
+    name: "<gold>The Provisioner's Trial"
+    description: "<gray>Feed the camp: fish and cook."
+    giver-npc: elder
+    requires: [grandmaster]
+    objectives:
+      - { type: fish, fish: cod, amount: 5 }
+      - { type: cook, recipe: any, amount: 3 }        # 'any' counts any cooked recipe
+    rewards:
+      - { type: currency, amount: 200 }
+    dialogue:
+      offer:
+        - "<gold>Elder:<white> Stock the camp: <yellow>5 cod<white> and <yellow>3 cooked meals<white>."
+      progress:
+        - "<gold>Elder:<white> A camp marches on its stomach."
+      turnin:
+        - "<gold>Elder:<white> We are well provisioned. My thanks."

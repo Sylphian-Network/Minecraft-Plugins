@@ -1,0 +1,39 @@
+name: Sylphian-Quests
+prefix: Sylphian-Quests
+version: '${version}'
+
+main: net.sylphian.minecraft.quests.SylphianQuests
+api-version: '26.1.2'
+load: POSTWORLD
+
+authors: [QuackieMackie]
+website: https://sylphian.net
+
+dependencies:
+  server:
+    Sylphian-Database:
+      load: BEFORE
+      required: true
+    Sylphian-NPCs:
+      load: BEFORE
+      required: true
+    Sylphian-Items:
+      load: BEFORE
+      required: false
+    Sylphian-Economy:
+      load: BEFORE
+      required: false
+    Sylphian-Skills:
+      load: BEFORE
+      required: false
+    CommandAPI:
+      load: BEFORE
+      required: true
+
+permissions:
+  sylphian.quests.admin:
+    description: Administrative quest commands (/sylphian-quests).
+    default: op
+  sylphian.quests.use:
+    description: View and receive quests (/quests).
+    default: true
