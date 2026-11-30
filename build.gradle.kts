@@ -23,6 +23,11 @@ subprojects {
         options.encoding = "UTF-8"
     }
 
+    // plugin.yml files expand ${version}; without this input a version-only change leaves them stale.
+    tasks.withType<ProcessResources> {
+        inputs.property("version", project.version.toString())
+    }
+
     tasks.withType<Test> {
         useJUnitPlatform()
         testLogging {
