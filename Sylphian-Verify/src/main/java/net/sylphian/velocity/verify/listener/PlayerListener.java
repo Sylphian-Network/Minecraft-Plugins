@@ -4,6 +4,7 @@ import com.velocitypowered.api.event.EventTask;
 import com.velocitypowered.api.event.Subscribe;
 import com.velocitypowered.api.event.connection.DisconnectEvent;
 import com.velocitypowered.api.event.connection.LoginEvent;
+import com.velocitypowered.api.event.connection.PluginMessageEvent;
 import com.velocitypowered.api.event.player.ServerPostConnectEvent;
 import com.velocitypowered.api.proxy.Player;
 import net.sylphian.velocity.verify.VerifyVelocity;
@@ -70,6 +71,19 @@ public class PlayerListener {
                 String json = plugin.getGson().toJson(identity);
                 server.sendPluginMessage(VerifyVelocity.IDENTIFIER, json.getBytes(StandardCharsets.UTF_8));
             });
+        }
+    }
+
+    /**
+     * Stops the identity channel from being relayed between clients and backends.
+     * Only the proxy itself may deliver identities, so a client cannot forge one.
+     *
+     * @param event the plugin message event
+     */
+    @Subscribe
+    public void onPluginMessage(PluginMessageEvent event) {
+        if (event.getIdentifier().equals(VerifyVelocity.IDENTIFIER)) {
+            event.setResult(PluginMessageEvent.ForwardResult.handled());
         }
     }
 
