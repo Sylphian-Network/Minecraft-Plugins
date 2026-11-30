@@ -2,7 +2,7 @@
 
 This repository contains all custom Minecraft plugins developed for the **Sylphian Network**, a Minecraft server network associated with the [Sylphian](https://sylphian.net) community forum.
 
-The project is a Gradle multi-module build targeting **Paper 26.1.2** and **Java 25**.
+The project is a Gradle multi-module build targeting **Paper 26.3** and **Java 25**.
 
 ---
 
