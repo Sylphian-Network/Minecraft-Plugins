@@ -6,6 +6,7 @@ import net.sylphian.minecraft.fishing.fish.CatchResult;
 import net.sylphian.minecraft.fishing.fish.WeatherCondition;
 import net.sylphian.minecraft.fishing.services.*;
 import net.sylphian.minecraft.fishing.config.BaitConfig;
+import net.sylphian.minecraft.fishing.event.FishCaughtEvent;
 import net.sylphian.minecraft.fishing.services.bait.BaitZone;
 
 import java.util.List;
@@ -157,6 +158,8 @@ public class FishingListener implements Listener {
         }
 
         catchEffectService.apply(event.getPlayer(), result.rarity(), result.fishId(), hookLocation);
+
+        plugin.getServer().getPluginManager().callEvent(new FishCaughtEvent(event.getPlayer(), result.fishId(), result.entry().externalItemId(), result.rarity()));
     }
 
     /**

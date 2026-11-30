@@ -8,6 +8,7 @@ import net.sylphian.minecraft.fishing.commands.EncyclopaediaCommand;
 import net.sylphian.minecraft.fishing.item.FishingItemProvider;
 import net.sylphian.minecraft.fishing.commands.SylphianFishingCommand;
 import net.sylphian.minecraft.fishing.skill.SkillsBridge;
+import net.sylphian.minecraft.fishing.bridge.QuestsBridge;
 import net.sylphian.minecraft.fishing.config.*;
 import net.sylphian.minecraft.fishing.db.migrations.Migration001CreateFishEncyclopaedia;
 import net.sylphian.minecraft.fishing.db.repositories.FishEncyclopaediaRepository;
@@ -23,6 +24,7 @@ import net.sylphian.minecraft.fishing.services.mutation.impl.SuperFishMutation;
 import net.sylphian.minecraft.fishing.sidebar.FishingContributor;
 import net.sylphian.minecraft.scoreboard.services.SidebarService;
 import org.bukkit.command.CommandSender;
+import org.bukkit.event.HandlerList;
 import org.bukkit.configuration.file.FileConfiguration;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.plugin.java.JavaPlugin;
@@ -42,6 +44,7 @@ public class SylphianFishing extends JavaPlugin {
 
     private LootService lootService;
     private SkillsBridge skillsBridge;
+    private QuestsBridge questsBridge;
     private FishMutationService mutationService;
     private CatchEffectService catchEffectService;
     private BiteTimerService biteTimerService;
@@ -120,6 +123,12 @@ public class SylphianFishing extends JavaPlugin {
             skillsBridge = new SkillsBridge(this);
         }
 
+        if (getServer().getPluginManager().getPlugin("Sylphian-Quests") != null) {
+            questsBridge = new QuestsBridge();
+            questsBridge.registerObjectiveTypes();
+            getServer().getPluginManager().registerEvents(questsBridge, this);
+        }
+
         getLogger().info("Sylphian Fishing enabled!");
     }
 
@@ -128,6 +137,11 @@ public class SylphianFishing extends JavaPlugin {
      */
     @Override
     public void onDisable() {
+        if (questsBridge != null) {
+            questsBridge.unregisterObjectiveTypes();
+            HandlerList.unregisterAll(questsBridge);
+            questsBridge = null;
+        }
         if (skillsBridge != null) skillsBridge.unregister();
         SidebarService.unregisterContributor("sylphian-fishing");
         ItemRegistry.unregister("sylphian-fishing");
