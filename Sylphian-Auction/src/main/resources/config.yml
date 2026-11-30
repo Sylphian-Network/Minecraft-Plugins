@@ -1,0 +1,52 @@
+# ===== Auction House =====
+# Fixed-price, cross-server marketplace. Amounts are in the same currency as Sylphian-Economy.
+
+# --- Fees & tax (economy sinks) ---
+# listing-fee-percent   charged to the seller when listing, as a % of the asking price
+# listing-fee-min       floor for the listing fee
+# listing-fee-max       cap for the listing fee
+# sales-tax-percent     % of the sale price burned on a successful sale (seller receives the remainder)
+listing-fee-percent: 2.0
+listing-fee-min: 10.0
+listing-fee-max: 5000.0
+sales-tax-percent: 5.0
+
+# --- Price bounds ---
+# min-price / max-price   inclusive bounds for a listing's total price
+min-price: 1.0
+max-price: 100000000.0
+
+# --- Durations (seconds) ---
+# default-duration-seconds   used when the player omits a duration
+# allowed-durations          selectable listing lifetimes; a chosen value must be in this list
+# max-duration-seconds       hard cap regardless of the list above
+default-duration-seconds: 172800      # 48 hours
+max-duration-seconds: 604800          # 7 days
+allowed-durations:
+  - 21600                             # 6 hours
+  - 43200                             # 12 hours
+  - 86400                             # 24 hours
+  - 172800                            # 48 hours
+  - 604800                            # 7 days
+
+# --- Limits ---
+# max-active-listings-per-player   how many live listings one player may hold at once
+max-active-listings-per-player: 24
+
+# --- Maintenance (cross-server; one server sweeps per tick via an advisory lock) ---
+# maintenance-interval-seconds   how often expiries and stale sales are swept
+# lock-grace-seconds             how long a mid-sale listing may stay locked before recovery
+maintenance-interval-seconds: 30
+lock-grace-seconds: 120
+
+# --- Restrictions ---
+# blacklisted-materials   materials that may never be listed (Bukkit Material names)
+blacklisted-materials:
+  - AIR
+  - BEDROCK
+  - BARRIER
+  - COMMAND_BLOCK
+  - CHAIN_COMMAND_BLOCK
+  - REPEATING_COMMAND_BLOCK
+  - STRUCTURE_BLOCK
+  - STRUCTURE_VOID
