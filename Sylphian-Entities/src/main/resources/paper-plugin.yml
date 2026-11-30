@@ -3,7 +3,7 @@ prefix: Sylphian-Entities
 version: '${version}'
 
 main: net.sylphian.minecraft.entities.SylphianEntities
-api-version: '26.1.2'
+api-version: '26.3'
 load: POSTWORLD
 
 authors: [QuackieMackie]

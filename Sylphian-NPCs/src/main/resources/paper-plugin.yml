@@ -3,7 +3,7 @@ prefix: Sylphian-NPCs
 version: '${version}'
 
 main: net.sylphian.minecraft.npcs.SylphianNPCs
-api-version: '26.1.2'
+api-version: '26.3'
 load: POSTWORLD
 
 authors: [QuackieMackie]
