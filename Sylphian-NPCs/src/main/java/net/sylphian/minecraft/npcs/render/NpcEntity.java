@@ -376,7 +376,7 @@ public final class NpcEntity {
         send(player, new WrapperPlayServerDestroyEntities(destroyIds()));
         if (definition.isPlayer()) {
             send(player, new WrapperPlayServerTeams(teamName,
-                    WrapperPlayServerTeams.TeamMode.REMOVE, Optional.empty()));
+                    WrapperPlayServerTeams.TeamMode.REMOVE, (WrapperPlayServerTeams.ScoreBoardTeamInfo) null));
             send(player, new WrapperPlayServerPlayerInfoRemove(uuid));
         }
         viewers.remove(player.getUniqueId());
@@ -589,7 +589,7 @@ public final class NpcEntity {
                 NamedTextColor.WHITE,
                 WrapperPlayServerTeams.OptionData.NONE);
         send(player, new WrapperPlayServerTeams(teamName,
-                WrapperPlayServerTeams.TeamMode.CREATE, Optional.of(info), profileName));
+                WrapperPlayServerTeams.TeamMode.CREATE, info, profileName));
     }
 
     private static void send(Player player, PacketWrapper<?> packet) {
