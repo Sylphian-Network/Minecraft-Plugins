@@ -3,7 +3,7 @@ prefix: Sylphian-Foraging
 version: '${version}'
 
 main: net.sylphian.minecraft.foraging.SylphianForaging
-api-version: '26.1.2'
+api-version: '26.3'
 load: POSTWORLD
 
 authors: [QuackieMackie]

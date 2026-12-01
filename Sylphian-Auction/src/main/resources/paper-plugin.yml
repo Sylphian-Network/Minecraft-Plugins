@@ -3,7 +3,7 @@ prefix: Sylphian-Auction
 version: '${version}'
 
 main: net.sylphian.minecraft.auction.SylphianAuction
-api-version: '26.1.2'
+api-version: '26.3'
 load: POSTWORLD
 
 authors: [QuackieMackie]

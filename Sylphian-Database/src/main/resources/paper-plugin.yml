@@ -3,7 +3,7 @@ prefix: Sylphian-Database
 version: '${version}'
 
 main: net.sylphian.minecraft.database.SylphianDatabase
-api-version: '26.1.2'
+api-version: '26.3'
 load: POSTWORLD
 
 authors: [QuackieMackie]

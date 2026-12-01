@@ -9,8 +9,10 @@ import org.jspecify.annotations.Nullable;
 
 import java.time.Instant;
 import java.util.ArrayList;
+import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * Core service for player management logic.
@@ -21,6 +23,7 @@ public class PlayerService {
     private final IPlayerRepository playerRepository;
     private final ISessionRepository sessionRepository;
     private final ProfileManager profileManager;
+    private final Map<UUID, CompletableFuture<UserProfile>> pendingJoins = new ConcurrentHashMap<>();
 
     /**
      * Constructs a new PlayerService.
@@ -48,6 +51,40 @@ public class PlayerService {
      * @return a future containing the loaded UserProfile
      */
     public CompletableFuture<UserProfile> handleJoin(UUID uuid, String mcUsername) {
+        CompletableFuture<UserProfile> join = loadOnJoin(uuid, mcUsername);
+        pendingJoins.put(uuid, join);
+        join.whenComplete((profile, ex) -> pendingJoins.remove(uuid, join));
+        return join;
+    }
+
+    /**
+     * Stores a verified forum identity and refreshes the cached profile with it.
+     * Waits for any in-flight join first, so the join's own row update cannot overwrite the identity.
+     *
+     * @param uuid          the player's Mojang UUID
+     * @param xfUserId      the linked XenForo user ID
+     * @param mcUsername    the player's Minecraft username
+     * @param forumUsername the player's XenForo username
+     * @return a future with the refreshed profile, or null if the player is not cached on this server
+     */
+    public CompletableFuture<@Nullable UserProfile> applyIdentity(UUID uuid, @Nullable Integer xfUserId,
+                                                                  String mcUsername, @Nullable String forumUsername) {
+        CompletableFuture<?> join = pendingJoins.getOrDefault(uuid, CompletableFuture.completedFuture(null));
+        return join.handle((profile, ex) -> null)
+                .thenCompose(ignored -> ensurePlayerExists(uuid, xfUserId, mcUsername, forumUsername))
+                .thenApply(ignored -> {
+                    UserProfile cached = profileManager.getProfile(uuid);
+                    if (cached == null) {
+                        return null;
+                    }
+                    UserProfile updated = new UserProfile(uuid, xfUserId, mcUsername, forumUsername,
+                            cached.firstJoined(), cached.lastSeen(), cached.playtime(), cached.entitlements());
+                    profileManager.cacheProfile(updated);
+                    return updated;
+                });
+    }
+
+    private CompletableFuture<UserProfile> loadOnJoin(UUID uuid, String mcUsername) {
         long now = Instant.now().getEpochSecond();
         // First, check if player exists in the sylphian_profile_players table
         return playerRepository.findByUuid(uuid).thenCompose(playerOpt -> {

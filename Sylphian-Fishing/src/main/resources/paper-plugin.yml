@@ -4,7 +4,7 @@ version: '${version}'
 
 main: net.sylphian.minecraft.fishing.SylphianFishing
 bootstrapper: net.sylphian.minecraft.fishing.SylphianFishingBootstrap
-api-version: '26.1.2'
+api-version: '26.3'
 load: POSTWORLD
 
 authors: [QuackieMackie]

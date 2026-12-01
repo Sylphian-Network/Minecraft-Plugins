@@ -19,7 +19,7 @@
 # duration:              How long the zone persists in seconds.
 #
 # particle:              Bukkit Particle enum name used for the zone ring.
-#                        See: https://jd.papermc.io/paper/26.1.2/org/bukkit/Particle.html
+#                        See: https://jd.papermc.io/paper/26.3/org/bukkit/Particle.html
 #
 # particle-data:         Required for particles that have a DataType. Omit for data-free
 #                        particles. If a particle requires data but none is provided, it

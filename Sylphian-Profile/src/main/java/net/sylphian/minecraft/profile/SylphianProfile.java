@@ -17,6 +17,9 @@ import net.sylphian.minecraft.profile.service.PlayerService;
 import net.sylphian.minecraft.profile.sidebar.ProfileContributor;
 import net.sylphian.minecraft.profile.utils.ProfileManager;
 import net.sylphian.minecraft.profile.utils.VisualManager;
+import net.sylphian.minecraft.profile.verify.PlayerIdentity;
+import net.sylphian.minecraft.profile.verify.VerifyPluginMessageListener;
+import com.google.gson.Gson;
 import net.sylphian.minecraft.scoreboard.services.SidebarService;
 import org.bukkit.Bukkit;
 import org.bukkit.plugin.java.JavaPlugin;
@@ -85,6 +88,8 @@ public final class SylphianProfile extends JavaPlugin {
         ProfileListener profileListener = new ProfileListener(this, playerService);
         getServer().getPluginManager().registerEvents(profileListener, this);
         getServer().getPluginManager().registerEvents(new ChatListener(this, profileManager), this);
+        getServer().getMessenger().registerIncomingPluginChannel(this, PlayerIdentity.CHANNEL,
+                new VerifyPluginMessageListener(this, playerService, new Gson()));
 
         // Register commands using the CommandAPI
         new PlaytimeCommand(playerService, this).register();
@@ -106,6 +111,7 @@ public final class SylphianProfile extends JavaPlugin {
      */
     @Override
     public void onDisable() {
+        getServer().getMessenger().unregisterIncomingPluginChannel(this, PlayerIdentity.CHANNEL);
         List<CompletableFuture<Void>> futures = Bukkit.getOnlinePlayers().stream()
                 .map(p -> playerService.handleQuit(p.getUniqueId()))
                 .toList();

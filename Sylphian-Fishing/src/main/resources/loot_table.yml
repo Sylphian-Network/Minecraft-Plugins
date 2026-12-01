@@ -14,7 +14,7 @@
 #               or a namespaced cross-plugin item ID (e.g. sylphian-crates:legendary_key).
 #               A colon in the value distinguishes the two — material names never contain one.
 #               When item is a namespaced ID, display-name and description are not required.
-#               See materials: https://jd.papermc.io/paper/26.1.2/org/bukkit/Material.html
+#               See materials: https://jd.papermc.io/paper/26.3/org/bukkit/Material.html
 #
 # display-name: MiniMessage formatted name shown to players. Required for standard fish.
 #               See: https://docs.advntr.dev/minimessage/format.html
