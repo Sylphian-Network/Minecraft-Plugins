@@ -1,0 +1,28 @@
+# ============================================================
+#  Iron Knight  ->  plugins/Sylphian-NPCs/npcs/knight.yml
+# ============================================================
+#
+#  A fully-equipped PLAYER NPC: a sword in hand, a shield in the
+#  off-hand, and a complete armour set. Equipment renders on
+#  humanoid models only, so this must be 'type: PLAYER'.
+#
+#  Swap the skin for any Mojang username (fetched and cached), or
+#  supply a direct 'texture' + 'signature' base64 pair instead.
+# ============================================================
+
+type: PLAYER
+name: "<gray>Iron Knight"
+skin:
+  player: "Notch"
+look-at-players: true
+
+equipment:
+  hand: IRON_SWORD
+  off-hand: SHIELD
+  head: IRON_HELMET
+  chest: IRON_CHESTPLATE
+  legs: IRON_LEGGINGS
+  feet: IRON_BOOTS
+
+placements:
+  - { dimension: hub, x: 12.5, y: -60.0, z: 6.5, yaw: 180, pitch: 0 }

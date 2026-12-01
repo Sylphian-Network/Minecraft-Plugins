@@ -5,6 +5,7 @@ dependencies {
     compileOnly(project(":Sylphian-Items"))
     compileOnly(project(":Sylphian-Dimensions"))
     compileOnly(project(":Sylphian-Skills"))
+    compileOnly(project(":Sylphian-Quests"))
 }
 
 tasks {

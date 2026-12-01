@@ -3,7 +3,7 @@ prefix: Sylphian-Clans
 version: '${version}'
 
 main: net.sylphian.minecraft.clans.SylphianClans
-api-version: '26.1.2'
+api-version: '26.3'
 load: POSTWORLD
 
 authors: [QuackieMackie]

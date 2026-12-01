@@ -17,6 +17,7 @@ import net.sylphian.minecraft.cooking.db.migrations.Migration001CreateCookingMas
 import net.sylphian.minecraft.cooking.db.repositories.CookingMasteryRepository;
 import net.sylphian.minecraft.cooking.mastery.CookingMasteryManager;
 import net.sylphian.minecraft.cooking.skill.SkillsBridge;
+import net.sylphian.minecraft.cooking.bridge.QuestsBridge;
 import net.sylphian.minecraft.database.DatabaseService;
 import net.sylphian.minecraft.cooking.station.CookingStationService;
 import net.sylphian.minecraft.items.item.ItemRegistry;
@@ -25,6 +26,7 @@ import org.bukkit.command.CommandSender;
 import org.bukkit.configuration.file.FileConfiguration;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.entity.Entity;
+import org.bukkit.event.HandlerList;
 import org.bukkit.plugin.java.JavaPlugin;
 
 import java.io.File;
@@ -44,6 +46,7 @@ public final class SylphianCooking extends JavaPlugin {
     private CookingMasteryRepository masteryRepository;
     private RecipeBookMenu recipeBookMenu;
     private SkillsBridge skillsBridge;
+    private QuestsBridge questsBridge;
 
     private File recipesFile;
 
@@ -99,11 +102,22 @@ public final class SylphianCooking extends JavaPlugin {
             skillsBridge = new SkillsBridge(this, stationService);
         }
 
+        if (getServer().getPluginManager().getPlugin("Sylphian-Quests") != null) {
+            questsBridge = new QuestsBridge();
+            questsBridge.registerObjectiveTypes();
+            getServer().getPluginManager().registerEvents(questsBridge, this);
+        }
+
         getLogger().info("Sylphian Cooking enabled! [" + recipes.size() + " recipe(s) loaded]");
     }
 
     @Override
     public void onDisable() {
+        if (questsBridge != null) {
+            questsBridge.unregisterObjectiveTypes();
+            HandlerList.unregisterAll(questsBridge);
+            questsBridge = null;
+        }
         if (skillsBridge != null) skillsBridge.unregister();
         if (stationService != null) stationService.shutdown();
         ItemRegistry.unregister("sylphian-cooking");

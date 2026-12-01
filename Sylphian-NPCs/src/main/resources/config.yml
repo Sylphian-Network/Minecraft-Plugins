@@ -1,0 +1,86 @@
+# === Sylphian-NPCs ===
+# Config-defined NPCs rendered per-player via packets (no server entity).
+# Place one NPC per file under npcs/; the file name (without .yml) is the NPC id.
+# Changes apply with /sylphian-npcs reload.
+# === Sylphian-NPCs ===
+
+# === NPC Fields ===
+# Top-level keys in each npcs/<id>.yml file.
+#
+# type                         PLAYER (skinned humanoid) or a vanilla entity type
+# name                         MiniMessage floating name (optional)
+# skin                         PLAYER only: { player: <name> } or { texture: <base64>, signature: <sig> }
+# look-at-players              rotate to face nearby players (default false)
+# swing-on-interact            swing the arm on right-click (default true)
+# interact                     dialogue: <id> OR actions: [ "command: <cmd>", ... ] (optional)
+# permission                   node required to interact; denied players are ignored silently (optional)
+# permission-message           MiniMessage action-bar shown when permission is denied (optional)
+# interact-cooldown-seconds    per-player cooldown; 0 = none, unset = inherit global (optional)
+# cooldown-message             MiniMessage action-bar shown while on cooldown (optional)
+# equipment                    map of slot to vanilla Material or namespace:id custom item (optional)
+# pose                         static body pose: STAND | SIT | CROUCH | SLEEP | SWIM (default STAND)
+# === NPC Fields ===
+
+# === Placements ===
+# Where this NPC appears. Each placement is { dimension, x, y, z, yaw?, pitch?, movement?, schedule? }.
+# dimension resolves to sylphian:<name> first, then a plain world name.
+#
+# movement    optional walked route; omit for a static NPC
+#   type      ROUTE (only style today)
+#   speed     blocks/second (default 2.0)
+#   loop      return to the first waypoint after the last (default true)
+#   waypoints list of { x, y, z }; needs 2+ to move
+#
+# schedule    optional daily routine driven by the NPC's world time; overrides movement
+#   default-segment    segment id used when no window matches (optional)
+#   busy-message       MiniMessage action-bar shown while unavailable (optional)
+#   segments           ordered blocks; the first whose window covers now wins
+#     id                 unique id within this schedule
+#     from / to          in-game clock "HH:MM" (06:00 = tick 0); to < from wraps midnight
+#     available          open to interaction while settled (default false)
+#     pose               settle pose: STAND | SIT | CROUCH | SLEEP | SWIM (default STAND)
+#     anchor             settle spot { x, y, z } (default: placement position)
+#     anchor-yaw         body yaw faced once settled (default: placement yaw)
+#     path               waypoints walked to reach anchor (optional)
+#     waypoints          2+ waypoints for a wander loop; the NPC never settles
+#     speed / loop       as in movement (loop applies to a wander)
+#     busy-message       per-segment override (optional)
+# === Placements ===
+
+# === Dialogues ===
+# Native screens with a title, body text/items, and choice buttons.
+# Dialogue ids scope to the owning NPC as <npc-id>:<id>; use that form to open another NPC's.
+# Text supports PlaceholderAPI placeholders, e.g. %sylphian-economy_balance%.
+#
+# dialogues.<id>
+#   title              MiniMessage title bar (default "Dialogue")
+#   close-with-escape  allow ESC to close (default true)
+#   columns            default button grid columns (default 1)
+#   exit-button        MiniMessage label for a dedicated exit button (optional)
+#   entry              node rendered on open (default: first node)
+#   nodes.<node>
+#     columns          button grid columns for this node (inherits dialogue default)
+#     text-width       wrap width in pixels for text (0 = engine default)
+#     lines            MiniMessage text paragraphs
+#     items            item icons shown after text: { material, text?, show-tooltip?, show-decorations?, width?, height? }
+#     choices          list of { label, action, tooltip?, width?, show-if? }
+#                      action: "command: <cmd>" | "dialogue: <id>" | "goto: <node>" | "close" | "custom: <verb> <arg>"
+#                      show-if: condition provided by another module; hides the choice when false
+#     include          snippet id (or list) to append after this node's own content
+#
+# snippets.<id>       reusable { lines, choices } appended via include. Shared snippets
+#                     live in a file with no 'type' (e.g. npcs/_shared.yml).
+# === Dialogues ===
+
+# === Global Settings ===
+# These live in config.yml only.
+#
+# debug                        log interaction diagnostics (default false)
+# view-range                   render distance in blocks (default 48)
+# eye-height                   assumed eye height for look-at-players (default 1.62)
+# strict-validation            reject a reload with content errors (default false)
+# interact-cooldown-seconds    default cooldown for NPCs that set none (default 0 = none)
+# === Global Settings ===
+
+debug: true
+strict-validation: false

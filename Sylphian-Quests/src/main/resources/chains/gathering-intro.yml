@@ -1,0 +1,53 @@
+# ============================================================
+#  Stoke the Forge (chain)  ->  plugins/Sylphian-Quests/chains/gathering-intro.yml
+# ============================================================
+#
+#  The file name is the questline id ('gathering-intro'). Top-level
+#  keys are the questline (name/requires/steps); the 'quests' map
+#  holds this chain's member quests. Reward tables shared across
+#  chains live in templates/rewards.yml.
+#
+#  This chain is linear: 'steps' order is the chain. Finishing it
+#  unlocks the 'trials' chain (see trials.yml). Giver 'elder' is
+#  defined in the Sylphian-NPCs showcase.
+# ============================================================
+
+name: "<gold>Stoke the Forge"
+steps: [gather-ore, gather-wood]      # linear sugar: order is the chain
+
+quests:
+  gather-ore:
+    name: "<gold>Ore for the Forge"
+    description: "<gray>Mine iron for the Elder's forge."
+    giver-npc: elder
+    objectives:
+      # 'gather' is contributed by Sylphian-Gathering: progress ticks up as you harvest
+      # the item from mining nodes (event-tracked), no need to hand the ore back in.
+      # Unavailable (never completes) if Sylphian-Gathering is not installed.
+      - { type: gather, item: "sylphian-mining:iron_ore_chunk", amount: 8 }
+    rewards:
+      - { table: adventurer-purse }
+    dialogue:
+      offer:
+        - "<gold>Elder:<white> The forge is cold. Mine me <yellow>8 iron ore chunks<white>."
+      progress:
+        - "<gold>Elder:<white> Still mining? The forge waits."
+      turnin:
+        - "<gold>Elder:<white> Good. The flames rise again."
+
+  gather-wood:
+    name: "<gold>Fuel for the Flames"
+    description: "<gray>Bring oak timber to stoke the forge."
+    giver-npc: elder
+    objectives:
+      - { type: collect, item: "sylphian-logging:oak_timber", amount: 8 }
+    rewards:
+      - { type: currency, amount: 120 }
+      - { type: skill-xp, skill: logging, amount: 80 }
+    dialogue:
+      offer:
+        - "<gold>Elder:<white> Now <yellow>8 oak timber<white> to keep it burning."
+      progress:
+        - "<gold>Elder:<white> The forge hungers for wood."
+      turnin:
+        - "<gold>Elder:<white> The trials may begin. Speak to the Sage to choose your path."

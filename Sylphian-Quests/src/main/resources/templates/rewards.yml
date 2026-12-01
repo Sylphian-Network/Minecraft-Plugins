@@ -1,0 +1,16 @@
+# ============================================================
+#  Showcase reward tables  ->  copy to plugins/Sylphian-Quests/templates/
+# ============================================================
+#
+#  Named reusable reward lists, referenced from a quest's rewards
+#  with '{ table: <id> }'. Mix table refs and inline rewards freely.
+# ============================================================
+
+reward-tables:
+  adventurer-purse:
+    - { type: currency, amount: 120 }
+    - { type: skill-xp, skill: mining, amount: 80 }
+
+  champions-hoard:
+    - { type: currency, amount: 500 }
+    - { type: skill-xp, skill: fishing, amount: 200 }

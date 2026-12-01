@@ -1,0 +1,175 @@
+# =============================================================
+# Quests
+# =============================================================
+#
+# Quests are offered and turned in by talking to a Sylphian-NPCs npc
+# (the 'giver-npc'). Progress and completions are stored in the
+# database. One quest chain per file under chains/: the file name
+# (without .yml) is the questline id, its top-level keys are the
+# questline (name/requires/steps), and its 'quests' map holds that
+# chain's member quests (see chains/gathering-intro.yml). A quest with
+# no place in 'steps' still loads and is reachable through 'requires'.
+# Quest ids must be unique across every file. Changes apply with
+# /sylphian-quests reload.
+#
+# <questline-id>.yml  (top-level keys)
+#   name             MiniMessage display name (optional)
+#   requires         other questline ids that must be fully completed first; [] for none
+#   steps            linear form  'steps: [a, b, c]'  (order is the chain), or
+#                    branching form  'steps: { a: { next: [b, c] }, b: { next: [] } }'
+#                    A branch may be gated by a condition so choices matter:
+#                      steps:
+#                        a: { next: [ { to: b, if: "flag:path=b" },
+#                                     { to: c, if: "flag:path=c" } ] }
+#                    Condition forms: flag:<key>[=<value>], quest-complete:<id>,
+#                    quest-active:<id>. Set flags from NPC dialogue with
+#                    'custom: set-flag <key>[=<value>]'.
+#                    Omit 'steps' entirely for a plain quest bundle (no questline).
+#
+# quests.<id>        (member quests of this chain)
+#   name             MiniMessage display name (also the dialog title)
+#   description      MiniMessage one-line summary
+#   giver-npc        npc id (from Sylphian-NPCs) that offers and turns in this quest
+#   requires         quest ids that must be completed first; [] for none
+#                    (chains are usually expressed with the questline 'steps' instead)
+#   repeatable       may be taken again after completion (default false)
+#   cooldown-seconds min seconds between completions when repeatable (0 = none)
+#   objectives       list of objective maps (see below)
+#   rewards          list of reward maps (see below)
+#   dialogue         offer/progress/turnin: MiniMessage lines per conversation state
+#   set-flags-on-accept     map of flag: value applied when the quest is accepted
+#   clear-flags-on-accept   list of flag keys removed when the quest is accepted
+#   add-flags-on-complete   map of flag: delta added on turn-in (number flags only)
+#   set-flags-on-complete   map of flag: value applied on turn-in
+#   clear-flags-on-complete list of flag keys removed on turn-in
+#
+#   Flag changes are written in the same transaction as the acceptance or
+#   completion, so a crash cannot record one without the other.
+#
+# =============================================================
+
+# =============================================================
+# Flags
+# =============================================================
+#
+# Every flag read or written anywhere must be declared. Declare them in a
+# 'flags:' block in a chain file (local to that story) or in a templates
+# file (shared). Keys follow the id rules: a-z, 0-9, '_' and '-'.
+#
+# flags:
+#   path:
+#     type          choice | boolean | number
+#     values        the permitted values; required for a choice flag
+#     written-by    quest | npc | either  (npc suppresses "nothing writes this")
+#     description   free text for authors; never shown to players
+#
+# Conditions read flags through the shared grammar:
+#
+#   flag:key                 set, and not "false"
+#   flag:key=value           set AND equal
+#   flag:key!=value          set AND different
+#   flag:key>5  >=  <  <=    set AND numeric AND compares true
+#   quest-complete:<id>      quest completed
+#   quest-active:<id>        quest active
+#   permission:<node>        player has the permission
+#   has-item:<namespace:id>  player holds at least one
+#   and(a, b)  or(a, b)  not(a)
+#
+# An unset flag satisfies NO comparison, including '!='. Test absence with
+# not(flag:key). Never use '!=' as an "else" branch: a player who has not
+# made the choice matches neither side. Write both branches explicitly.
+#
+# Conditions appear in: quest 'requires' (any entry containing ':'),
+# objective 'if', reward 'if', and questline step 'next' branches. NPC
+# dialogue reaches the same grammar through the 'cond:' prefix.
+#
+# Flags merge into one global registry, so a chain may read a key another
+# chain declares. Declare each key once; a second declaration collides.
+# chains/wardens-ledger.yml is the worked example for all of the above.
+#
+# =============================================================
+
+# =============================================================
+# Objectives
+# =============================================================
+#
+# Each entry may set 'id' to a stable progress key (default: derived from
+# its type and target); only needed to disambiguate two objectives of the
+# same type and target in one quest.
+#
+#   { type: collect, item: <namespace:id>, amount: <n> }   consumed on turn-in
+#   { type: kill,    entity: <ENTITY_TYPE>, amount: <n> }
+#   { type: reach,   dimension: <name> }                   sylphian:<name>, or a world name
+#   { type: skill,   skill: <id>, level: <n> }             needs Sylphian-Skills
+#   { type: gather,  item: <namespace:id>, amount: <n> }   needs Sylphian-Gathering; harvest-tracked
+#
+# Content modules can contribute more objective types; an objective whose
+# type has no installed handler never completes (its plugin is absent).
+#
+# =============================================================
+
+# =============================================================
+# Rewards
+# =============================================================
+#
+#   { type: item,     id: <namespace:id>, amount: <n> }    needs Sylphian-Items
+#   { type: currency, amount: <n> }                        needs Sylphian-Economy
+#   { type: skill-xp, skill: <id>, amount: <n> }           needs Sylphian-Skills
+#   { table: <id> }                                        expands a named reward-table
+#
+# Any reward may add:
+#   if        condition gating it, evaluated at turn-in
+#   if-label  player-facing prose shown beside it on the offer screen;
+#             required whenever 'if' is set
+#
+# The offer screen lists every reward, including ones gated on a choice not
+# yet made, since a condition that is false now is indistinguishable from one
+# satisfied later. The label is what tells the player which branch pays it.
+#
+# =============================================================
+
+# =============================================================
+# Reward tables
+# =============================================================
+#
+# Named reusable reward lists, referenced from a quest's rewards with
+# { table: <id> }. Define shared tables in a file under templates/, or
+# add a 'reward-tables:' section to a chain file for tables local to it.
+#
+# reward-tables:
+#   mining-tier1:
+#     - { type: currency, amount: 150 }
+#     - { type: skill-xp, skill: mining, amount: 100 }
+#
+# =============================================================
+
+# =============================================================
+# Dialog styling
+# =============================================================
+#
+# Shared styling for the quest screens (optional).
+#
+# columns:           button grid columns (default 1)
+# button-width:      button width in pixels (default 0 = engine default)
+# close-with-escape: allow ESC to close (default true)
+#
+# =============================================================
+
+dialog:
+  columns: 1
+  button-width: 0
+  close-with-escape: true
+
+# =============================================================
+# Validation
+# =============================================================
+#
+# strict-validation: reject a build with content errors (default false),
+#                    on both /sylphian-quests reload and startup. A reload
+#                    keeps the previous config; a startup error disables
+#                    the plugin. Inspect problems any time with
+#                    /sylphian-quests validate.
+#
+# =============================================================
+
+strict-validation: false

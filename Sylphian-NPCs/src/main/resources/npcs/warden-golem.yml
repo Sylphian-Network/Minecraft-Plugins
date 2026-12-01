@@ -1,0 +1,53 @@
+# === Trial Warden ===
+# A vanilla IRON_GOLEM NPC with a fixed action list and dialogues referenced by
+# other NPCs via the qualified 'warden-golem:<id>' form.
+# === Trial Warden ===
+
+type: IRON_GOLEM
+name: "<gray>Trial Warden"
+interact:
+  actions:
+    - "command: me salutes the challenger"
+    - "custom: set-flag met-warden=true"
+
+# Throttled so the emote cannot be spammed.
+interact-cooldown-seconds: 2
+
+# Patrols a small square; faces its direction of travel, so look-at-players is not used.
+placements:
+  - dimension: hub
+    x: 10.5
+    y: -60.0
+    z: 6.5
+    movement:
+      type: ROUTE
+      speed: 2.0
+      loop: true
+      waypoints:
+        - { x: 10.5, y: -60.0, z: 6.5 }
+        - { x: 16.5, y: -60.0, z: 6.5 }
+        - { x: 16.5, y: -60.0, z: 12.5 }
+        - { x: 10.5, y: -60.0, z: 12.5 }
+
+dialogues:
+  lore:
+    title: "<gray>Trial Warden"
+    entry: root
+    nodes:
+      root:
+        lines:
+          - "<gray>The Warden has guarded these trials since the first age."
+        choices:
+          - { label: "<yellow>Tell me more", action: "dialogue: deeper" }
+        include: farewell
+
+  deeper:
+    title: "<gray>Trial Warden"
+    entry: root
+    nodes:
+      root:
+        lines:
+          - "<gray>Iron does not tire. It only waits for the worthy."
+        choices:
+          - { label: "<gray>Back", action: "dialogue: lore", width: 200 }
+        include: farewell

@@ -1,6 +1,7 @@
 package net.sylphian.minecraft.profile.verify;
 
 import com.google.gson.Gson;
+import net.sylphian.minecraft.profile.SylphianProfile;
 import net.sylphian.minecraft.profile.service.PlayerService;
 import org.bukkit.entity.Player;
 import org.bukkit.plugin.messaging.PluginMessageListener;
@@ -13,9 +14,10 @@ import java.util.logging.Logger;
 
 /**
  * Listens for plugin messages from the Velocity proxy carrying verified player
- * identity data and syncs it to the profile database.
+ * identity data, syncs it to the profile database, and refreshes the player's visuals.
  */
 public class VerifyPluginMessageListener implements PluginMessageListener {
+    private final SylphianProfile plugin;
     private final PlayerService playerService;
     private final Gson gson;
     private final Logger logger;
@@ -23,14 +25,15 @@ public class VerifyPluginMessageListener implements PluginMessageListener {
     /**
      * Constructs a new VerifyPluginMessageListener.
      *
-     * @param playerService the service used to upsert the identity
+     * @param plugin        the owning plugin, used to schedule visual updates
+     * @param playerService the service used to apply the identity
      * @param gson          the Gson instance for decoding JSON payloads
-     * @param logger        the plugin logger
      */
-    public VerifyPluginMessageListener(PlayerService playerService, Gson gson, Logger logger) {
+    public VerifyPluginMessageListener(SylphianProfile plugin, PlayerService playerService, Gson gson) {
+        this.plugin = plugin;
         this.playerService = playerService;
         this.gson = gson;
-        this.logger = logger;
+        this.logger = plugin.getLogger();
     }
 
     @Override
@@ -54,8 +57,18 @@ public class VerifyPluginMessageListener implements PluginMessageListener {
                 return;
             }
 
-            playerService.ensurePlayerExists(uuid, identity.xfUserId(), identity.mcUsername(), identity.forumUsername())
-                    .thenRun(() -> logger.info("Profile synced for player: " + uuid))
+            playerService.applyIdentity(uuid, identity.xfUserId(), identity.mcUsername(), identity.forumUsername())
+                    .thenAccept(profile -> {
+                        logger.info("Profile synced for player: " + uuid);
+                        if (profile == null) {
+                            return;
+                        }
+                        plugin.getServer().getScheduler().runTask(plugin, () -> {
+                            if (player.isOnline()) {
+                                plugin.getVisualManager().updateVisuals(player, profile);
+                            }
+                        });
+                    })
                     .exceptionally(ex -> {
                         logger.log(Level.WARNING, "Failed to sync profile for player " + uuid, ex);
                         return null;

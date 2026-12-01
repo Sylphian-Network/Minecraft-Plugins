@@ -1,0 +1,154 @@
+# ============================================================
+#  The Warden's Ledger (chain)  ->  plugins/Sylphian-Quests/chains/wardens-ledger.yml
+# ============================================================
+#
+#  The flag worked example. Every place a flag can be written or
+#  read appears once here:
+#
+#    written   set-flags-on-accept, clear-flags-on-complete,
+#              add-flags-on-complete (numeric tally)
+#    read      questline step branch, quest 'requires', objective
+#              'if', reward 'if' + 'if-label'
+#    forms     boolean presence, choice equality, numeric '>=',
+#              and(...), not(...)
+#
+#  Flags merge into one global registry, so the branches below read
+#  'trial-path' declared in trials.yml. Declare a key once only; a
+#  second declaration collides and the first wins.
+#
+#  'met-warden' is written by the Trial Warden's interact action in
+#  Sylphian-NPCs ('custom: set-flag met-warden=true'), which is why
+#  it is written-by: npc.
+# ============================================================
+
+name: "<dark_aqua>The Warden's Ledger"
+requires: [gathering-intro]
+
+# ============================================================
+#  Flags
+# ============================================================
+#
+#  type         choice | boolean | number
+#  written-by   quest | npc | either; npc suppresses "nothing writes this"
+#
+# ============================================================
+
+flags:
+  met-warden:
+    type: boolean
+    written-by: npc
+    description: "Set the first time the Trial Warden salutes the player."
+
+  ledger-open:
+    type: boolean
+    written-by: quest
+    description: "True while a ledger duty is accepted but not yet settled."
+
+  tribute-paid:
+    type: number
+    written-by: quest
+    description: "Tributes settled so far; gates the final audit."
+
+# The branch reads the same 'trial-path' the Sage sets for the trials chain.
+steps:
+  ledger-oath:
+    next:
+      - { to: honour-duty, if: "flag:trial-path=sword" }
+      - { to: coin-duty, if: "flag:trial-path=bow" }
+  honour-duty:
+    next: [ledger-audit]
+  coin-duty:
+    next: [ledger-audit]
+  ledger-audit:
+    next: []
+
+quests:
+  # 'requires' entries containing ':' are conditions, not quest ids.
+  ledger-oath:
+    name: "<dark_aqua>Sign the Ledger"
+    description: "<gray>The Iron Knight keeps a ledger. Put your name to it."
+    giver-npc: knight
+    requires: ["and(quest-complete:gather-wood, flag:met-warden)"]
+    objectives:
+      # At least one objective must be ungated, or a player for whom none
+      # apply could turn the quest in with nothing to do.
+      - { type: collect, item: "sylphian-logging:oak_timber", amount: 2 }
+      # 'if' gates an objective: shown and required only on the sword path.
+      - { type: kill, entity: ZOMBIE, amount: 3, if: "flag:trial-path=sword" }
+    set-flags-on-accept:
+      ledger-open: "true"
+    clear-flags-on-complete: [ledger-open]
+    rewards:
+      - { type: currency, amount: 120 }
+      # 'if-label' is plain text; it replaces the condition on the offer screen.
+      - { type: skill-xp, skill: logging, amount: 120, if: "flag:trial-path=bow", if-label: "Bow path only" }
+    dialogue:
+      offer:
+        - "<dark_aqua>Iron Knight:<white> The Warden vouched for you. Bring <yellow>2 oak timber<white> and sign."
+      progress:
+        - "<dark_aqua>Iron Knight:<white> The ledger stays open until you settle."
+      turnin:
+        - "<dark_aqua>Iron Knight:<white> Signed. Your duty begins."
+
+  # Repeatable + add-flags-on-complete is the tally form: every run adds to
+  # the count. 'set' on a repeatable quest would overwrite it each run.
+  honour-duty:
+    name: "<red>Duty of Honour"
+    description: "<gray>The sword path's tribute. Repeatable."
+    giver-npc: knight
+    repeatable: true
+    cooldown-seconds: 600
+    objectives:
+      - { type: kill, entity: SKELETON, amount: 6 }
+    add-flags-on-complete:
+      tribute-paid: 1
+    rewards:
+      - { type: currency, amount: 150 }
+      - { type: skill-xp, skill: mining, amount: 100, if: "flag:tribute-paid>=1", if-label: "From your second tribute onward" }
+    dialogue:
+      offer:
+        - "<red>Iron Knight:<white> Honour is paid in bone. <yellow>6 skeletons<white>."
+      progress:
+        - "<red>Iron Knight:<white> The tribute is not yet settled."
+      turnin:
+        - "<red>Iron Knight:<white> Entered in the ledger."
+
+  coin-duty:
+    name: "<green>Duty of Coin"
+    description: "<gray>The bow path's tribute. Repeatable."
+    giver-npc: knight
+    repeatable: true
+    cooldown-seconds: 600
+    objectives:
+      - { type: collect, item: "sylphian-mining:iron_ore_chunk", amount: 4 }
+    add-flags-on-complete:
+      tribute-paid: 1
+    rewards:
+      - { type: currency, amount: 150 }
+      - { type: skill-xp, skill: fishing, amount: 100, if: "flag:tribute-paid>=1", if-label: "From your second tribute onward" }
+    dialogue:
+      offer:
+        - "<green>Iron Knight:<white> Coin is paid in iron. <yellow>4 chunks<white>."
+      progress:
+        - "<green>Iron Knight:<white> The tribute is not yet settled."
+      turnin:
+        - "<green>Iron Knight:<white> Entered in the ledger."
+
+  # 'not(flag:key)' is how absence is tested. An unset flag satisfies no
+  # comparison at all, so '!=' would not do this.
+  ledger-audit:
+    name: "<gold>The Audit"
+    description: "<gray>Settle the ledger once two tributes stand against your name."
+    giver-npc: knight
+    requires: ["flag:tribute-paid>=2", "not(flag:ledger-open)"]
+    objectives:
+      - { type: collect, item: "sylphian-mining:iron_ore_chunk", amount: 2 }
+    rewards:
+      - { table: champions-hoard }
+    dialogue:
+      offer:
+        - "<gold>Iron Knight:<white> Two tributes, and no duty left open. The ledger balances."
+      progress:
+        - "<gold>Iron Knight:<white> Bring the last of the iron."
+      turnin:
+        - "<gold>Iron Knight:<white> Settled. The Warden's ledger closes on a good name."

@@ -1,6 +1,7 @@
 package net.sylphian.minecraft.profile.listener;
 
 import net.sylphian.minecraft.profile.SylphianProfile;
+import net.sylphian.minecraft.profile.UserProfile;
 import net.sylphian.minecraft.profile.service.PlayerService;
 import net.sylphian.minecraft.scoreboard.services.NametagService;
 import org.bukkit.Bukkit;
@@ -43,9 +44,14 @@ public class ProfileListener implements Listener {
         Player player = event.getPlayer();
         // Process join asynchronously
         playerService.handleJoin(player.getUniqueId(), player.getName())
-            .thenAccept(profile -> Bukkit.getScheduler().runTaskLater(plugin, () ->
-                // Delay visual updates slightly to ensure other plugins have finished their join logic
-                plugin.getVisualManager().updateVisuals(player, profile), 2L))
+            .thenAccept(profile -> Bukkit.getScheduler().runTaskLater(plugin, () -> {
+                // Delay visual updates slightly to ensure other plugins have finished their join logic.
+                // Re-read the cache: a verified identity may have refreshed the profile meanwhile.
+                UserProfile current = plugin.getProfileManager().getProfile(player.getUniqueId());
+                if (player.isOnline() && current != null) {
+                    plugin.getVisualManager().updateVisuals(player, current);
+                }
+            }, 2L))
             .exceptionally(ex -> {
                 plugin.getLogger().severe("Error on join for " + player.getName() + ": " + ex.getMessage());
                 return null;

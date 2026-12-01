@@ -1,0 +1,65 @@
+# === Sage ===
+# A PLAYER-type NPC with cross-NPC dialogue jumps, PlaceholderAPI placeholders,
+# and module-provided show-if conditions. Dialogue ids scope to this file.
+# === Sage ===
+
+type: PLAYER
+name: "<gradient:#f9d976:#f39f86>The Sage</gradient>"
+skin:
+  player: "Notch"
+look-at-players: true
+swing-on-interact: true
+
+# Slots: hand, off-hand, head, chest, legs, feet.
+# Each value is a vanilla Material or a 'namespace:id' custom item.
+equipment:
+  hand: BLAZE_ROD
+  head: GOLDEN_HELMET
+
+interact:
+  dialogue: root
+
+placements:
+  - { dimension: hub, x: 8.5, y: -60.0, z: 2.5, yaw: 90, pitch: 0 }
+
+dialogues:
+  root:
+    title: "<gradient:#f9d976:#f39f86>The Sage</gradient>"
+    close-with-escape: true
+    columns: 2
+    exit-button: "<red>Leave"
+    entry: root
+    nodes:
+      root:
+        lines:
+          - "<white>Well met, challenger. The trials await those who choose a path."
+          - "<gray>Your current balance: <gold>%sylphian-economy_balance%"
+        items:
+          - { material: ENCHANTED_BOOK, text: "<aqua>Ancient Codex", show-tooltip: true, show-decorations: true, width: 24, height: 24 }
+        choices:
+          - { label: "<yellow>Tell me about the trials", action: "goto: about", tooltip: "<gray>Lore and rules" }
+          - { label: "<green>Choose my path", action: "goto: choose", width: 220 }
+          - { label: "<light_purple>Ask the Warden's lore", action: "dialogue: warden-golem:lore" }
+          - { label: "<gold>Open the bank", action: "command: ah", tooltip: "<gray>Runs /ah as you" }
+          - { label: "<aqua>Champion, you have bested the gauntlet", action: "goto: about", show-if: "quest-complete:grandmaster", width: 280 }
+          - { label: "<dark_aqua>You carry ore worth trading", action: "goto: about", show-if: "has-item:sylphian-mining:iron_ore_chunk", width: 260 }
+          - { label: "<blue>[Admin] Reload NPCs", action: "command: sylphian-npcs reload", show-if: "permission:sylphian.npcs.admin" }
+        include: farewell
+
+      about:
+        text-width: 260
+        lines:
+          - "<white>Three trials stand between you and mastery. Choose the Sword or the Bow,"
+          - "<white>and Elder Rowan will set you the matching trial."
+        include: back
+
+      choose:
+        columns: 1
+        lines:
+          - "<white>Which path calls to you? Your choice decides the trial you face."
+        choices:
+          - { label: "<red>The Path of the Sword", action: "custom: set-flag trial-path=sword", tooltip: "<gray>Melee trials" }
+          - { label: "<green>The Path of the Bow", action: "custom: set-flag trial-path=bow", tooltip: "<gray>Ranged trials" }
+          - { label: "<red>Chosen: the Sword. Speak to Elder Rowan.", action: "close", show-if: "flag:trial-path=sword", width: 320 }
+          - { label: "<green>Chosen: the Bow. Speak to Elder Rowan.", action: "close", show-if: "flag:trial-path=bow", width: 320 }
+        include: back

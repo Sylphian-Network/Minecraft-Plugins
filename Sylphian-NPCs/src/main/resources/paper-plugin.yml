@@ -1,0 +1,33 @@
+name: Sylphian-NPCs
+prefix: Sylphian-NPCs
+version: '${version}'
+
+main: net.sylphian.minecraft.npcs.SylphianNPCs
+api-version: '26.3'
+load: POSTWORLD
+
+authors: [QuackieMackie]
+website: https://sylphian.net
+
+dependencies:
+  server:
+    CommandAPI:
+      load: BEFORE
+      required: true
+    packetevents:
+      load: BEFORE
+      required: true
+    Sylphian-Items:
+      load: BEFORE
+      required: false
+    Sylphian-Dimensions:
+      load: BEFORE
+      required: false
+    PlaceholderAPI:
+      load: BEFORE
+      required: false
+
+permissions:
+  sylphian.npcs.admin:
+    description: Administrative NPC commands (/sylphian-npcs).
+    default: op

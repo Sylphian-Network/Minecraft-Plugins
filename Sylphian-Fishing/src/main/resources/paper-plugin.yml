@@ -4,7 +4,7 @@ version: '${version}'
 
 main: net.sylphian.minecraft.fishing.SylphianFishing
 bootstrapper: net.sylphian.minecraft.fishing.SylphianFishingBootstrap
-api-version: '26.1.2'
+api-version: '26.3'
 load: POSTWORLD
 
 authors: [QuackieMackie]
@@ -25,6 +25,9 @@ dependencies:
       load: BEFORE
       required: false
     Sylphian-Skills:
+      load: BEFORE
+      required: false
+    Sylphian-Quests:
       load: BEFORE
       required: false
     CommandAPI:

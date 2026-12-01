@@ -1,0 +1,15 @@
+# === Weathered Statue ===
+# A decorative PLAYER-type NPC with a direct texture + signature skin and no
+# interact block, so it does not respond to clicks.
+# === Weathered Statue ===
+
+type: PLAYER
+skin:
+  texture: "ewogICJ0aW1lc3RhbXAiIDogMTcxNjM4MzkwMDQyNiwKICAicHJvZmlsZUlkIiA6ICJlNGUxYmY5NzMwZWI0NDRhYmIyOGIxODgxN2Q0M2YzZSIsCiAgInByb2ZpbGVOYW1lIiA6ICJNSU1PR0FNRVMwMzIxIiwKICAic2lnbmF0dXJlUmVxdWlyZWQiIDogdHJ1ZSwKICAidGV4dHVyZXMiIDogewogICAgIlNLSU4iIDogewogICAgICAidXJsIiA6ICJodHRwOi8vdGV4dHVyZXMubWluZWNyYWZ0Lm5ldC90dXJyZS85YWI5NTE2OGEwOGRjOTYxOTNmZTlmNTgwYWRjYjkxMzJiZmRjM2I2YTZlYmIwYjg2ZjU1MDI4YjVmMGJlOWFkIiwKICAgICAgIm1ldGFkYXRhIiA6IHsKICAgICAgICAibW9kZWwiIDogInNsaW0iCiAgICAgIH0KICAgIH0KICB9Cn0="
+  signature: "GV4K1awnqw9QClwhSTpc/6gF9+AzdQWQXl/W56df2VnsREGgDXOKyMLEedx4pgoWplo6yAAvYfjI/3p6jFU2cJ5jiSg/aL3VCxfMwixAL/jiykXSIfsNr7VjSTpjidItaOnj3fZw+xWVJPAcnOs8r/00ElOndADykqZ357lSwPZ+J4sshrfIFiRye9TxIuKWdC73MIfv98iZOJeVFC5qwC7RWO0vlAh9dkKO4LfZuBMK9M8yiMeg2tl+Br0cumqnxmZfgp8cd6gOacjE/sF2frGiZg0S4KgvVpqkQM49JE6OnxWUBWZP9YCp8kAIA1kQc3qKgIXWURAnMPx6MfoFXt3S/zSBYsKLB9QiBNdJ+CgzH1aoMnJHf1cBCe4Jb+8PnzalYOnPusm0JVWP2Cs225MKJf1vM2rq7g9OU+bKZrVbJ1fNk6ZW+VA1kjAi8EVNzWBxrBZwGu0sUvmZUuKXiS8KRqz4QhwYUu8amNXioZQ5ZOuoPWni5m30AXq2Xuws5shn4XU7VFktDlEnGjQXABpp3ZqFZ9zMCPeB4SPobULSsXXdQ3TWf7SugKhGMR1AiRTcSgRAYHVbC79cRg/Xqu3LpMuEPfwtFNP4ljQXj0myOcyQP5Bk/KjWiroVXpskVM48jDbLLY3EnKsJ3NLCPJNwEO85PzFJqtMhgyTxYek="
+
+pose: CROUCHING
+swing-on-interact: false
+
+placements:
+  - { dimension: hub, x: 10.5, y: -60.0, z: -2.5, yaw: 0, pitch: 0 }

@@ -3,7 +3,7 @@ prefix: Sylphian-Gathering
 version: '${version}'
 
 main: net.sylphian.minecraft.gathering.SylphianGathering
-api-version: '26.1.2'
+api-version: '26.3'
 load: POSTWORLD
 
 authors: [QuackieMackie]
@@ -18,6 +18,9 @@ dependencies:
       load: BEFORE
       required: true
     Sylphian-Skills:
+      load: BEFORE
+      required: false
+    Sylphian-Quests:
       load: BEFORE
       required: false
     CommandAPI:

@@ -1,0 +1,13 @@
+# === Shared Snippets ===
+# Reusable choice blocks appended into any node with 'include:'.
+# A file with no 'type' is read for snippets only. Snippet choices should use
+# goto, close, custom, or a fully qualified 'npc:dialogue' reference.
+# === Shared Snippets ===
+
+snippets:
+  farewell:
+    choices:
+      - { label: "<gray>Farewell", action: "close" }
+  back:
+    choices:
+      - { label: "<gray>Back", action: "goto: root", width: 200 }
